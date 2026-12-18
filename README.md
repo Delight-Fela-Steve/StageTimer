@@ -34,8 +34,8 @@ The first time you run it, Windows Firewall may ask to allow Python on the netwo
 
 | Control | What it does |
 |---|---|
-| Sidebar | The app name, Output and Sound controls, **Options**, **About** and the web view address in one column (used by the Built-In layout) |
-| Timer Stage | Time remaining with its status pill, Reset, Play / Pause and Jog in one card (used by the Built-In layout) |
+| Sidebar | The app name, Output and Sound controls, **Options**, **About** and the web view address in one column (used by the Preset layout) |
+| Timer Stage | Time remaining with its status pill, Reset, Play / Pause and Jog in one card (used by the Preset layout) |
 | Set Duration | Click Hours / Minutes / Seconds and type a value (Enter or Tab to apply, Esc to undo), or use the arrows, Up/Down keys or mouse wheel |
 | Presets | Click to load. Press **Edit** on the card to change the nine preset times (click hours, minutes or seconds and use the arrows or mouse wheel), then **Save** (or **Cancel**). Ctrl-click a preset to store the current duration in it |
 | Play / Pause | Start or pause the countdown (key: Space) |
@@ -44,15 +44,15 @@ The first time you run it, Windows Firewall may ask to allow Python on the netwo
 | Sounds | Enable alert tones (amber point, red point, zero) with Off / On. Test plays one, Stop stops playback |
 | Output | Timer, Clock (time of day), Black (blank screen), Test (alignment pattern with screen name and resolution) |
 | Message | Type text and press **Send message** (or Ctrl+Enter) to show it on the output. Press **Clear message** to remove it. Messages are shown large so they can be read from the back of the room: the message starts with about 40% of the screen and grows to up to 70% for long text, while the timer shrinks to make room. The web view does the same |
-| Schedule | A list of named segments (for example "Opening Prayer 00:10:00"). Double-click a segment to load its time and start the countdown, or step through with **Next** and **Previous**; the current segment is highlighted. Press **Edit** to change the list: click a name to rename it, click the hours, minutes or seconds of a time and use the arrows to change that part, drag the grip on the left to reorder, and add or remove segments. Press **Save** when done. Not in the Built-In layout: add it through **Customize layouts** |
+| Schedule | A list of named segments (for example "Opening Prayer 00:10:00"). Double-click a segment to load its time and start the countdown, or step through with **Next** and **Previous**; the current segment is highlighted. Press **Edit** to change the list: click a name to rename it, click the hours, minutes or seconds of a time and use the arrows to change that part, drag the grip on the left to reorder, and add or remove segments. Press **Save** when done. Part of the Schedule layout; not in the Preset layout |
 
 ## Control layouts
 
-You can rearrange the operator window. The **Built-In** layout is the standard screen. You can also keep up to 5 custom layouts. One layout is the default, marked **(Default)** in the lists: the app opens with it. Out of the box that's **Built-In (Default)**.
+You can rearrange the operator window. Two layouts come built in: **Schedule** (the schedule list beside the timer and its controls) and **Preset** (the sidebar, timer stage, presets and message). You can also keep up to 5 custom layouts. One layout is the default, marked **(Default)** in the lists: the app opens with it. Out of the box that's **Schedule (Default)**.
 
 Open **Options > Settings...** (Ctrl+,). Under **Control layout**, pick a layout from the list and press OK to switch to it. Press **Customize layouts…** to open the editor:
 
-- Select a layout on the left. **New** copies the selected layout (the Built-In layout can't be edited, so start by copying it). **Rename** and **Delete** manage custom layouts. Deleting the default layout makes Built-In the default again.
+- Select a layout on the left. **New** copies the selected layout (the built-in layouts can't be edited, so start by copying one). **Rename** and **Delete** manage custom layouts. Deleting the default layout makes Schedule the default again.
 - **Set as default** makes the selected layout the one the app opens with.
 - Drag a section to move it. It snaps to the grid. A green outline means it fits, and red means it would overlap another section, so it goes back where it was.
 - Drag any edge or corner of a section to resize it. Handles show on the section under the mouse and on the selected one.

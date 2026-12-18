@@ -5,9 +5,10 @@ A layout is a plain dict, stored as JSON in the settings file::
     {"id": "3f2a...", "name": "Compact", "items": [
         {"section": "remaining", "x": 0, "y": 0, "w": 12, "h": 8}, ...]}
 
-Positions and sizes are in grid cells. The Built-In layout (id "default") is
-not stored; it always reproduces the original operator window. Any layout,
-Built-In or custom, can be marked as the default: the one opened at startup.
+Positions and sizes are in grid cells. The built-in layouts, Schedule (id
+"schedule") and Preset (id "default"), are not stored and can't be edited.
+Any layout, built-in or custom, can be marked as the default: the one opened
+at startup. Out of the box that's Schedule.
 """
 
 import copy
@@ -18,16 +19,34 @@ from .. import sections
 GRID_COLS = 24
 GRID_ROWS = 16
 MAX_CUSTOM = 5
-DEFAULT_ID = "default"
+SCHEDULE_ID = "schedule"
+PRESET_ID = "default"  # kept as "default" so older settings files still open it
+FALLBACK_ID = SCHEDULE_ID  # default on first install and after the default is deleted
 
 
 def _item(section, x, y, w, h):
     return {"section": section, "x": x, "y": y, "w": w, "h": h}
 
 
-DEFAULT_LAYOUT = {
-    "id": DEFAULT_ID,
-    "name": "Built-In",
+SCHEDULE_LAYOUT = {
+    "id": SCHEDULE_ID,
+    "name": "Schedule",
+    "items": [
+        # Left: set duration above the schedule list.
+        _item("duration", 0, 0, 10, 4),
+        _item("schedule", 0, 4, 10, 12),
+        # Right: time remaining, then the controls, then the message.
+        _item("remaining", 10, 0, 14, 6),
+        _item("play_pause", 10, 6, 5, 5),
+        _item("reset", 15, 6, 5, 5),
+        _item("output_mode", 20, 6, 4, 5),
+        _item("message", 10, 11, 14, 5),
+    ],
+}
+
+PRESET_LAYOUT = {
+    "id": PRESET_ID,
+    "name": "Preset",
     "items": [
         # Left: app name, Output, Sound, Options, About and the web view address.
         _item("sidebar", 0, 0, 5, 16),
@@ -41,9 +60,19 @@ DEFAULT_LAYOUT = {
 }
 
 
-def default_layout() -> dict:
-    """A copy of the Built-In layout."""
-    return copy.deepcopy(DEFAULT_LAYOUT)
+BUILTIN_LAYOUTS = [SCHEDULE_LAYOUT, PRESET_LAYOUT]
+BUILTIN_IDS = frozenset(lay["id"] for lay in BUILTIN_LAYOUTS)
+
+
+def builtin_layouts() -> list:
+    """Copies of the built-in layouts, in list order."""
+    return copy.deepcopy(BUILTIN_LAYOUTS)
+
+
+def is_builtin(layout) -> bool:
+    """True for a built-in layout, given the layout dict or its id."""
+    layout_id = layout["id"] if isinstance(layout, dict) else layout
+    return layout_id in BUILTIN_IDS
 
 
 def label(layout: dict, default_id: str) -> str:
@@ -100,9 +129,11 @@ def new_layout(name: str, base: dict) -> dict:
 
 
 def find(settings, layout_id: str) -> dict:
-    """The layout with this id from settings, or the Built-In layout."""
-    if layout_id != DEFAULT_ID:
-        for lay in settings["layouts"]:
-            if lay.get("id") == layout_id:
-                return validate(lay)
-    return default_layout()
+    """The built-in or custom layout with this id, or the Schedule layout."""
+    for lay in BUILTIN_LAYOUTS:
+        if lay["id"] == layout_id:
+            return copy.deepcopy(lay)
+    for lay in settings["layouts"]:
+        if lay.get("id") == layout_id:
+            return validate(lay)
+    return copy.deepcopy(SCHEDULE_LAYOUT)

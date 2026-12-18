@@ -164,7 +164,7 @@ class ControlWindow(QMainWindow):
     # ----- layouts -------------------------------------------------------
 
     def use_layout(self, layout_id: str):
-        """Switch to a saved layout (or the Built-In one, id "default")."""
+        """Switch to a saved layout or a built-in one (Schedule or Preset)."""
         self.apply_layout(layouts.find(self.settings, layout_id))
 
     def apply_layout(self, layout: dict):

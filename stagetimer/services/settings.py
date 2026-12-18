@@ -18,8 +18,9 @@ DEFAULTS = {
     "web_port": 8181,
     "output_screen": None,  # screen name; None means "first non-primary screen"
     "output_visible": True,
-    "layouts": [],  # custom control window layouts (the Built-In layout is not stored)
-    "default_layout": "default",  # layout opened at startup: "default" (Built-In) or a custom id
+    "layouts": [],  # custom control window layouts (the built-in layouts are not stored)
+    # Layout opened at startup: "schedule" (Schedule), "default" (Preset) or a custom id.
+    "default_layout": "schedule",
     "schedule": [  # segments for the Schedule section
         {"name": "Opening Prayer", "seconds": 10 * 60},
         {"name": "Praise and Worship", "seconds": 10 * 60},
@@ -68,9 +69,9 @@ class Settings:
             if "default_layout" not in stored and "active_layout" in stored:
                 # Older settings files: keep opening the layout that was last in use.
                 self.data["default_layout"] = stored["active_layout"]
-            ids = {lay["id"] for lay in self.data["layouts"]}
+            ids = {lay["id"] for lay in self.data["layouts"]} | {"schedule", "default"}
             if self.data.get("default_layout") not in ids:
-                self.data["default_layout"] = "default"
+                self.data["default_layout"] = "schedule"
             self.data["schedule"] = clean_segments(self.data.get("schedule"))
             self.data["schedule_index"] = clean_index(self.data.get("schedule_index", -1), self.data["schedule"])
         except (OSError, ValueError):

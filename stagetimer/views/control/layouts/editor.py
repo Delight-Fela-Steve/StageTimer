@@ -322,7 +322,7 @@ class GridCanvas(QWidget):
             p.setPen(QColor(TEXT))
             p.setFont(ui_font(17))
             p.drawText(self.rect(), Qt.AlignCenter,
-                       "The Built-In layout can't be changed.\nClick New to make an editable copy.")
+                       "Built-in layouts can't be changed.\nClick New to make an editable copy.")
         elif not self.items:
             p.setPen(QColor(TEXT_FAINT))
             p.setFont(ui_font(16))
@@ -421,7 +421,7 @@ class LayoutEditor(GlassDialog):
         self.resize(1360, 860)
         self.setMinimumSize(1100, 680)
         self.custom = [layouts.validate(copy.deepcopy(lay)) for lay in ctx.settings["layouts"]]
-        self.default = layouts.default_layout()  # the Built-In layout (read-only)
+        self.builtins = layouts.builtin_layouts()  # Schedule and Preset (read-only)
         self.default_id = ctx.settings["default_layout"]  # the one opened at startup
 
         # Left: layouts
@@ -502,11 +502,11 @@ class LayoutEditor(GlassDialog):
     # ----- helpers -------------------------------------------------------
 
     def _all(self):
-        return [self.default] + self.custom
+        return self.builtins + self.custom
 
     def _current(self):
         row = self.layout_list.currentRow()
-        return self._all()[row] if row >= 0 else self.default
+        return self._all()[row] if row >= 0 else self.builtins[0]
 
     def _fill_list(self, select: int):
         self.layout_list.blockSignals(True)
@@ -521,10 +521,10 @@ class LayoutEditor(GlassDialog):
         if row < 0:
             return
         lay = self._all()[row]
-        is_default = lay is self.default
-        self.canvas.set_layout(lay["items"], read_only=is_default)
-        self.rename_btn.setEnabled(not is_default)
-        self.delete_btn.setEnabled(not is_default)
+        builtin = layouts.is_builtin(lay)
+        self.canvas.set_layout(lay["items"], read_only=builtin)
+        self.rename_btn.setEnabled(not builtin)
+        self.delete_btn.setEnabled(not builtin)
         self.set_default_btn.setEnabled(lay["id"] != self.default_id)
         full = len(self.custom) >= layouts.MAX_CUSTOM
         self.new_btn.setEnabled(not full)
@@ -539,7 +539,7 @@ class LayoutEditor(GlassDialog):
         lay = self._current()
         used = {i["section"] for i in lay["items"]}
         self.palette.clear()
-        editable = lay is not self.default
+        editable = not layouts.is_builtin(lay)
         for sid, cls in sorted(sections.all_sections().items(), key=lambda kv: kv[1].title):
             if sid in used:
                 continue
@@ -551,7 +551,7 @@ class LayoutEditor(GlassDialog):
             self.palette.addItem(item)
 
     def _palette_double_clicked(self, item):
-        if self._current() is self.default:
+        if layouts.is_builtin(self._current()):
             return
         sid = item.data(Qt.UserRole)
         spot = self.canvas.free_spot(sid)
@@ -580,7 +580,7 @@ class LayoutEditor(GlassDialog):
 
     def _rename(self):
         lay = self._current()
-        if lay is self.default:
+        if layouts.is_builtin(lay):
             return
         name = self._ask_name("Rename layout", lay["name"])
         if name:
@@ -589,7 +589,7 @@ class LayoutEditor(GlassDialog):
 
     def _delete(self):
         lay = self._current()
-        if lay is self.default:
+        if layouts.is_builtin(lay):
             return
         answer = QMessageBox.question(self, "Delete layout", f"Delete the layout \"{lay['name']}\"?")
         if answer != QMessageBox.Yes:
@@ -597,7 +597,7 @@ class LayoutEditor(GlassDialog):
         row = self.layout_list.currentRow()
         self.custom.remove(lay)
         if lay["id"] == self.default_id:
-            self.default_id = layouts.DEFAULT_ID  # back to Built-In
+            self.default_id = layouts.FALLBACK_ID  # back to Schedule
         self._fill_list(min(row, len(self._all()) - 1))
 
     def _set_default(self):
@@ -606,7 +606,7 @@ class LayoutEditor(GlassDialog):
 
     def _save(self):
         lay = self._current()
-        if lay is not self.default and not lay["items"]:
+        if not layouts.is_builtin(lay) and not lay["items"]:
             answer = QMessageBox.question(
                 self, "Empty layout",
                 "This layout has no sections. The keyboard shortcuts will still work. Use it anyway?",

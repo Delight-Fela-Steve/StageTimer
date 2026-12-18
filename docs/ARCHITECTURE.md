@@ -96,7 +96,7 @@ The web view reads the same dict as JSON from `/state`.
 | `bridge.py` | `EngineBridge`: ticks the engine every 100 ms and re-emits its events as Qt signals |
 | `control/window.py` | the operator window: header, Options menu, shortcuts, and the grid of sections |
 | `control/sections/` | one file per block of the operator window (Presets, Message, Schedule, ...). Loaded automatically |
-| `control/layouts/` | `model.py` (grid rules, the Built-In layout), `editor.py` (drag-and-drop editor), `cell_layout.py` |
+| `control/layouts/` | `model.py` (grid rules, the built-in Schedule and Preset layouts), `editor.py` (drag-and-drop editor), `cell_layout.py` |
 | `control/settings_dialog.py` | Options > Settings |
 | `output/window.py` | the fullscreen window on the external monitor |
 | `web/index.html` | the browser page served by the web server |

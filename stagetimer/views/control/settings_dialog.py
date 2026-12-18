@@ -108,7 +108,7 @@ class SettingsDialog(GlassDialog):
 
     def _fill_layouts(self, select_id: str):
         self.layout_combo.clear()
-        for lay in [layouts.DEFAULT_LAYOUT] + list(self.settings["layouts"]):
+        for lay in layouts.BUILTIN_LAYOUTS + list(self.settings["layouts"]):
             self.layout_combo.addItem(layouts.label(lay, self.settings["default_layout"]), lay["id"])
         index = self.layout_combo.findData(select_id)
         self.layout_combo.setCurrentIndex(max(0, index))
