@@ -15,8 +15,8 @@ FONT_FILES = (
     "SpaceGrotesk-Bold.ttf",
 )
 
-# Font family used everywhere. load_fonts() switches it to Segoe UI if the
-# bundled files cannot be loaded.
+# Font family used everywhere. load_fonts() switches it to the system UI font
+# if the bundled files cannot be loaded.
 FONT_FAMILY = "Space Grotesk"
 
 # Palette
@@ -182,7 +182,7 @@ def load_fonts() -> str:
         if font_id >= 0:
             families.update(QFontDatabase.applicationFontFamilies(font_id))
     if "Space Grotesk" not in families:
-        FONT_FAMILY = "Segoe UI"
+        FONT_FAMILY = QFontDatabase.systemFont(QFontDatabase.GeneralFont).family()
     return FONT_FAMILY
 
 

@@ -5,6 +5,8 @@ Everything else on screen is a section (see ``sections/``), placed on a snap
 grid by the active layout (see ``layouts/``).
 """
 
+import sys
+
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QFont, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -18,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import APP_NAME
+from ... import APP_NAME, __version__
 from ..output.window import screen_label
 from ..widgets.glass import GlassBackground
 from ..widgets.labels import FitWidthLabel
@@ -278,11 +280,13 @@ class ControlWindow(QMainWindow):
             self._set_status_text(f"Web view · {self.web.url.removeprefix('http://')}")
 
     def _about(self):
+        mod = "Cmd" if sys.platform == "darwin" else "Ctrl"
         QMessageBox.information(
             self, "About",
-            f"{APP_NAME}\n\nSpace: start / pause\nR: reset\nCtrl+Enter: send / clear message\n"
-            "Ctrl+,: settings\n\n"
-            "Presets: click to load, Edit to change them, or Ctrl-click to store the current duration.\n\n"
+            f"{APP_NAME}\nVersion {__version__}\n\n"
+            f"Space: start / pause\nR: reset\n{mod}+Enter: send / clear message\n"
+            f"{mod}+,: settings\n\n"
+            f"Presets: click to load, Edit to change them, or {mod}-click to store the current duration.\n\n"
             f"Web view: {self.web.url}",
         )
 

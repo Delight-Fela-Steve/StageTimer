@@ -2,33 +2,42 @@
 
 A local countdown timer for events. An operator window runs on your main screen, and a fullscreen timer shows on an external monitor (projector, confidence monitor, TV). Any phone, tablet or browser on the same network can also show the timer through the built-in web view.
 
-## Quick start
+## Download and install
 
-Double-click **run_timer.bat**. It creates the virtual environment and installs the requirements the first time (this needs Python 3 installed and takes a few minutes). After that, it skips straight to starting the app. If `requirements.txt` changes, it reinstalls automatically.
+Get the latest version from the [Releases page](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest). No Python or other software is needed.
 
-## Manual setup (alternative)
+### Windows (10 and 11, 64-bit)
 
-Create a virtual environment:
+1. Download `StageCountdown-<version>-windows-x64-setup.exe` and run it. It installs for your user account without admin rights (choose "all users" in the first dialog if you prefer).
+2. Windows SmartScreen may say "Windows protected your PC" because the installer is not code-signed. Click **More info**, then **Run anyway**.
+3. Start **Stage Countdown** from the Start menu.
+4. The first time it starts, Windows Firewall asks whether to allow it on the network. Allow it on **private networks** so phones and tablets can open the web view.
 
-```
-python -m venv .venv
-```
+Prefer no installer? Download `StageCountdown-<version>-windows-x64-portable.zip`, unzip it anywhere and run `Stage Countdown.exe`.
 
-Install the dependency:
+To update, run the newer installer: it replaces the old version and keeps your settings. Uninstall from **Settings > Apps**.
 
-```
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+### macOS (12 Monterey or later)
 
-## Run
+1. Download the DMG for your Mac. For Apple Silicon (M1 and newer), take `StageCountdown-<version>-macos-arm64.dmg`. For Intel Macs, take `StageCountdown-<version>-macos-x86_64.dmg`. Not sure? Apple menu > **About This Mac**: "Chip: Apple M..." means Apple Silicon.
+2. Open the DMG and drag **Stage Countdown** onto the **Applications** folder.
+3. The app is not notarized by Apple yet, so the first launch is blocked. Open it once from Applications, click **Done** (or **OK**) on the warning, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to the Stage Countdown message. Confirm with your password. After that it opens normally.
 
-```
-.\.venv\Scripts\python.exe main.py
-```
+   Alternative (Terminal): `xattr -dr com.apple.quarantine "/Applications/Stage Countdown.app"`
+4. When macOS asks whether Stage Countdown may accept incoming network connections or find devices on your local network, click **Allow** so other devices can open the web view.
 
-Plug in the external monitor and set Windows to **Extend** these displays (Win+P). The output window goes fullscreen on the first non-primary screen automatically. With only one screen it opens as a normal window instead. Pick a specific screen under **Options > Output screen** (the Options button at the top right of the operator window).
+To update, drag the newer version into Applications and replace the old one. Your settings are kept.
 
-The first time you run it, Windows Firewall may ask to allow Python on the network. Allow it on private networks so other devices can open the web view.
+## Using an external screen
+
+Plug in the external monitor and extend the desktop to it:
+
+- **Windows:** press Win+P and choose **Extend**.
+- **macOS:** System Settings > Displays, and make sure the second display is not set to mirror.
+
+The output window goes fullscreen on the first non-primary screen automatically. With only one screen it opens as a normal window instead. Pick a specific screen under **Options > Output screen** (the Options button at the top right of the operator window).
+
+On macOS, shortcuts written with Ctrl below use **Cmd** instead (for example Cmd+Enter, Cmd+, and Cmd-click).
 
 ## Controls
 
@@ -73,13 +82,45 @@ The address is shown at the top of the operator window, for example `http://192.
 
 ## Settings
 
-Presets, thresholds, the schedule, the chosen screen, control layouts and other options are saved to `%APPDATA%\CountdownTimer\settings.json`.
+Presets, thresholds, the schedule, the chosen screen, control layouts and other options are saved to `settings.json` in:
+
+- Windows: `%APPDATA%\CountdownTimer\`
+- macOS: `~/Library/Application Support/CountdownTimer/`
+- Linux: `~/.config/CountdownTimer/` (or `$XDG_CONFIG_HOME/CountdownTimer/`)
 
 ## Font
 
 The interface uses [Space Grotesk](https://github.com/floriankarsten/space-grotesk), bundled in `stagetimer/views/theme/fonts/` under the SIL Open Font License (`stagetimer/views/theme/fonts/OFL.txt`). The web view loads the same files from the app.
 
 ## For developers
+
+### Run from source
+
+On Windows, double-click **run_timer.bat**. It creates the virtual environment and installs the requirements the first time (this needs Python 3 installed and takes a few minutes). After that, it skips straight to starting the app. If `requirements.txt` changes, it reinstalls automatically.
+
+Or set it up by hand. Create a virtual environment:
+
+```
+python -m venv .venv
+```
+
+Install the dependency (on macOS use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe` in this and the next commands):
+
+```
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Start the app:
+
+```
+.\.venv\Scripts\python.exe main.py
+```
+
+### Releases
+
+Releases are automatic: merging `feat:` or `fix:` commits into `main` publishes a new version with installers. See [docs/RELEASING.md](docs/RELEASING.md) for the commit message rules and how to build installers locally.
+
+### Code layout
 
 The code is split into three layers:
 
