@@ -42,12 +42,17 @@ def schedule(app, report_path: Path, control, sounds, web):
         from .views.theme import theme
         from .services.web_server import FONTS_DIR, PAGE_PATH
 
+        from .services.sounds import QMediaDevices, output_format
+
         effects = sounds._effects
+        outputs = [d.description() for d in QMediaDevices.audioOutputs()] if QMediaDevices else []
         checks = {
             "sections_available": sorted(sections.all_sections()),
             "sections_placed": [sec.id for sec in control.sections],
             "font_family": theme.font_family(),
             "sound_effects": {name: effect.status().name for name, effect in effects.items()},
+            "audio_outputs": outputs,
+            "sound_format": list(output_format()),
             "web_error": web.error,
             "web_page": PAGE_PATH.exists(),
             "web_fonts": FONTS_DIR.exists(),
@@ -62,8 +67,12 @@ def schedule(app, report_path: Path, control, sounds, web):
             problems.append("the bundled font did not load")
         if not effects:
             problems.append("alert sounds are unavailable (QtMultimedia missing)")
-        if any(status == "Error" for status in checks["sound_effects"].values()):
+        # Machines without any audio output (such as CI runners) cannot load sounds;
+        # there the check only confirms QtMultimedia is bundled.
+        sound_error = any(status == "Error" for status in checks["sound_effects"].values())
+        if sound_error and outputs:
             problems.append("an alert sound failed to load")
+        checks["sound_check"] = "ran" if outputs else "skipped: no audio output on this machine"
         if any("backend" in w.lower() for w in _qt_warnings):
             problems.append("no multimedia backend")
         if checks["web_error"]:

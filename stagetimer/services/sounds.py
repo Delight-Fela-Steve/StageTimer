@@ -1,4 +1,9 @@
-"""Alert sounds. Tones are generated once as WAV files, so no assets ship with the app."""
+"""Alert sounds. Tones are generated once as WAV files, so no assets ship with the app.
+
+The files are written in the sample rate and channel count the default audio output
+prefers: some audio devices refuse to play other formats through the native Windows
+and macOS backends.
+"""
 
 import math
 import struct
@@ -8,13 +13,13 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QUrl
 
 try:
-    from PySide6.QtMultimedia import QSoundEffect
+    from PySide6.QtMultimedia import QMediaDevices, QSoundEffect
 except ImportError:  # QtMultimedia missing: sounds silently disabled
-    QSoundEffect = None
+    QMediaDevices = QSoundEffect = None
 
 from .settings import settings_dir
 
-RATE = 44100
+DEFAULT_FORMAT = (48000, 2)  # (sample rate, channels) when no audio output is known
 
 # name -> list of (frequency Hz, duration s); frequency 0 is silence
 PATTERNS = {
@@ -24,22 +29,37 @@ PATTERNS = {
 }
 
 
-def _write_tone(path: Path, pattern):
+def output_format() -> tuple:
+    """(sample rate, channels) preferred by the default audio output."""
+    if QMediaDevices is None:
+        return DEFAULT_FORMAT
+    device = QMediaDevices.defaultAudioOutput()
+    if device.isNull():
+        return DEFAULT_FORMAT
+    preferred = device.preferredFormat()
+    rate, channels = preferred.sampleRate(), preferred.channelCount()
+    if not (8000 <= rate <= 384000) or not (1 <= channels <= 8):
+        return DEFAULT_FORMAT
+    return rate, channels
+
+
+def _write_tone(path: Path, pattern, rate: int, channels: int):
+    """Write ``pattern`` as 16-bit PCM, the same signal on every channel."""
     frames = bytearray()
+    fade = int(rate * 0.01)
     for freq, dur in pattern:
-        n = int(RATE * dur)
-        fade = int(RATE * 0.01)
+        n = int(rate * dur)
         for i in range(n):
             if freq == 0:
                 sample = 0.0
             else:
                 env = min(1.0, i / fade, (n - i) / fade) if fade else 1.0
-                sample = 0.6 * env * math.sin(2 * math.pi * freq * i / RATE)
-            frames += struct.pack("<h", int(sample * 32767))
+                sample = 0.6 * env * math.sin(2 * math.pi * freq * i / rate)
+            frames += struct.pack("<h", int(sample * 32767)) * channels
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(channels)
         w.setsampwidth(2)
-        w.setframerate(RATE)
+        w.setframerate(rate)
         w.writeframes(bytes(frames))
 
 
@@ -52,10 +72,18 @@ class SoundPlayer(QObject):
             return
         folder = settings_dir() / "sounds"
         folder.mkdir(exist_ok=True)
+        rate, channels = output_format()
+        wanted = {name: folder / f"{name}-{rate}-{channels}ch.wav" for name in PATTERNS}
+        for old in folder.glob("*.wav"):  # files made for another device or an older version
+            if old not in wanted.values():
+                try:
+                    old.unlink()
+                except OSError:  # in use by another running copy; try again next start
+                    pass
         for name, pattern in PATTERNS.items():
-            path = folder / f"{name}.wav"
+            path = wanted[name]
             if not path.exists():
-                _write_tone(path, pattern)
+                _write_tone(path, pattern, rate, channels)
             effect = QSoundEffect(self)
             effect.setSource(QUrl.fromLocalFile(str(path)))
             effect.setVolume(0.9)
