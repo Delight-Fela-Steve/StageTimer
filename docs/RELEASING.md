@@ -17,7 +17,6 @@ The workflow in `.github/workflows/release.yml` runs on every push and pull requ
    | File | For |
    |---|---|
    | `StageCountdown-<version>-windows-x64-setup.exe` | Windows 10/11 installer |
-   | `StageCountdown-<version>-windows-x64-portable.zip` | Windows, no install |
    | `StageCountdown-<version>-macos-arm64.dmg` | Apple Silicon Macs |
    | `StageCountdown-<version>-macos-x86_64.dmg` | Intel Macs |
 
@@ -50,7 +49,7 @@ The first release from `main` is `1.0.0`.
 
 ## Trying a build without releasing
 
-Every pull request builds all four installers. Open the PR's **Checks** tab (or the run in the Actions tab), and the installers are listed as downloadable artifacts at the bottom of the run's summary page (named `...-dev.<commit>`). Nothing is tagged or released.
+Every pull request builds all three installers. Open the PR's **Checks** tab (or the run in the Actions tab), and the installers are listed as downloadable artifacts at the bottom of the run's summary page (named `...-dev.<commit>`). Nothing is tagged or released.
 
 You can also open **Actions > CI and release > Run workflow** and pick any branch. That button only exists once the workflow file is on `main`.
 

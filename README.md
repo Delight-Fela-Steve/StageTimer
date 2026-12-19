@@ -13,8 +13,6 @@ Get the latest version from the [Releases page](https://github.com/Delight-Fela-
 3. Start **Stage Countdown** from the Start menu.
 4. The first time it starts, Windows Firewall asks whether to allow it on the network. Allow it on **private networks** so phones and tablets can open the web view.
 
-Prefer no installer? Download `StageCountdown-<version>-windows-x64-portable.zip`, unzip it anywhere and run `Stage Countdown.exe`.
-
 To update, run the newer installer: it replaces the old version and keeps your settings. Uninstall from **Settings > Apps**.
 
 ### macOS (12 Monterey or later)

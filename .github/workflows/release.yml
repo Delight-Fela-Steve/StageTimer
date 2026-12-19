@@ -201,13 +201,6 @@ jobs:
             /f $env:PFX_PATH /p $env:WINDOWS_CERT_PASSWORD "dist\StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-setup.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build Windows portable zip
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "dist\Stage Countdown" `
-            -DestinationPath "dist\StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-portable.zip"
-
       # ---------------- macOS ----------------
 
       - name: Sign macOS app (Developer ID)
@@ -257,27 +250,13 @@ jobs:
         shell: bash
         run: gh release upload "$TAG" dist/StageCountdown-* --clobber
 
-      # One artifact per file, so each test download holds a single installer.
-      - name: Upload test installer (Windows setup)
-        if: env.TAG == '' && runner.os == 'Windows'
-        uses: actions/upload-artifact@v7
-        with:
-          name: StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-setup
-          path: dist/StageCountdown-*-setup.exe
-          if-no-files-found: error
-
-      - name: Upload test installer (Windows portable)
-        if: env.TAG == '' && runner.os == 'Windows'
-        uses: actions/upload-artifact@v7
-        with:
-          name: StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-portable
-          path: dist/StageCountdown-*-portable.zip
-          if-no-files-found: error
-
-      - name: Upload test installer (macOS)
-        if: env.TAG == '' && runner.os == 'macOS'
+      # Each build makes one installer: the Windows setup or a macOS DMG.
+      - name: Upload test installer
+        if: env.TAG == ''
         uses: actions/upload-artifact@v7
         with:
           name: StageCountdown-${{ steps.ver.outputs.label }}-${{ matrix.platform }}
-          path: dist/StageCountdown-*.dmg
+          path: |
+            dist/StageCountdown-*-setup.exe
+            dist/StageCountdown-*.dmg
           if-no-files-found: error
