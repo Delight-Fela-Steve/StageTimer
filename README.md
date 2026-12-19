@@ -2,13 +2,23 @@
 
 A local countdown timer for events. An operator window runs on your main screen, and a fullscreen timer shows on an external monitor (projector, confidence monitor, TV). Any phone, tablet or browser on the same network can also show the timer through the built-in web view.
 
+[![Latest release](https://img.shields.io/github/v/release/Delight-Fela-Steve/StageTimer?label=latest&sort=semver)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest)
+
+**Download the latest version:**
+
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20%2864--bit%29-0078D6?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-windows-x64-setup.exe)
+[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-arm64.dmg)
+[![macOS Intel](https://img.shields.io/badge/macOS-Intel-555555?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-x86_64.dmg)
+
+Looking for an older version? Every release and its installers are on the [releases page](https://github.com/Delight-Fela-Steve/StageTimer/releases). See [Download and install](#download-and-install) for first-launch steps (Windows SmartScreen, macOS security prompt).
+
 ## Download and install
 
-Get the latest version from the [Releases page](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest). No Python or other software is needed.
+Use the download buttons at the top of this page for the latest version, or pick any version from the [releases page](https://github.com/Delight-Fela-Steve/StageTimer/releases). No Python or other software is needed.
 
 ### Windows (10 and 11, 64-bit)
 
-1. Download `StageCountdown-<version>-windows-x64-setup.exe` and run it. It installs for your user account without admin rights (choose "all users" in the first dialog if you prefer).
+1. Download the Windows installer (`StageCountdown-windows-x64-setup.exe` from the button above, or `StageCountdown-<version>-windows-x64-setup.exe` from the releases page) and run it. It installs for your user account without admin rights (choose "all users" in the first dialog if you prefer).
 2. Windows SmartScreen may say "Windows protected your PC" because the installer is not code-signed. Click **More info**, then **Run anyway**.
 3. Start **Stage Countdown** from the Start menu.
 4. The first time it starts, Windows Firewall asks whether to allow it on the network. Allow it on **private networks** so phones and tablets can open the web view.
@@ -17,7 +27,7 @@ To update, run the newer installer: it replaces the old version and keeps your s
 
 ### macOS (12 Monterey or later)
 
-1. Download the DMG for your Mac. For Apple Silicon (M1 and newer), take `StageCountdown-<version>-macos-arm64.dmg`. For Intel Macs, take `StageCountdown-<version>-macos-x86_64.dmg`. Not sure? Apple menu > **About This Mac**: "Chip: Apple M..." means Apple Silicon.
+1. Download the DMG for your Mac. For Apple Silicon (M1 and newer), take the `macos-arm64` DMG. For Intel Macs, take the `macos-x86_64` DMG. (The buttons above give `StageCountdown-macos-arm64.dmg` and `StageCountdown-macos-x86_64.dmg`; the releases page also lists them with the version in the name.) Not sure? Apple menu > **About This Mac**: "Chip: Apple M..." means Apple Silicon.
 2. Open the DMG and drag **Stage Countdown** onto the **Applications** folder.
 3. The app is not notarized by Apple yet, so the first launch is blocked. Open it once from Applications, click **Done** (or **OK**) on the warning, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to the Stage Countdown message. Confirm with your password. After that it opens normally.
 

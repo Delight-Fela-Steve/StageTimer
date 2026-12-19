@@ -2,7 +2,9 @@
 # whether the new commits need a release (feat: -> minor, fix:/perf: -> patch,
 # BREAKING CHANGE -> major). If so it tags the version, updates CHANGELOG.md and
 # stagetimer/__init__.py, creates the GitHub Release, and the build job attaches the
-# Windows and macOS installers to it.
+# Windows and macOS installers to it. Each installer is attached twice: once with the
+# version in its name and once without (for example StageCountdown-macos-arm64.dmg), so
+# the README can link to releases/latest/download/<name> for one-click downloads.
 #
 # Pull requests also build the installers, as downloadable workflow artifacts, without
 # releasing anything. Once this file is on main, the Actions tab offers "Run workflow"
@@ -245,10 +247,19 @@ jobs:
 
       # ---------------- Publish ----------------
 
+      # Also attach a copy without the version in its name; the README's download
+      # buttons point at releases/latest/download/<that name>, so keep these names.
       - name: Attach installers to the release
         if: env.TAG != ''
         shell: bash
-        run: gh release upload "$TAG" dist/StageCountdown-* --clobber
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "dist/StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-setup.exe" \
+               "dist/StageCountdown-windows-x64-setup.exe"
+          else
+            cp "$DMG" "dist/StageCountdown-${{ matrix.platform }}.dmg"
+          fi
+          gh release upload "$TAG" dist/StageCountdown-* --clobber
 
       # Each build makes one installer: the Windows setup or a macOS DMG.
       - name: Upload test installer
