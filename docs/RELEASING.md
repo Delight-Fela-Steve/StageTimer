@@ -42,7 +42,9 @@ The first release from `main` is `1.0.0`.
 
 ## Trying a build without releasing
 
-On GitHub, open **Actions > CI and release > Run workflow**, pick a branch and run it. The installers appear as downloadable artifacts on the run page (named `...-dev.<commit>`). Nothing is tagged or released.
+Every pull request builds all four installers. Open the PR's **Checks** tab (or the run in the Actions tab), and the installers are listed as downloadable artifacts at the bottom of the run's summary page (named `...-dev.<commit>`). Nothing is tagged or released.
+
+You can also open **Actions > CI and release > Run workflow** and pick any branch. That button only exists once the workflow file is on `main`.
 
 ## Building locally
 

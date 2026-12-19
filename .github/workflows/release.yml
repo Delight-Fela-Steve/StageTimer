@@ -4,8 +4,9 @@
 # stagetimer/__init__.py, creates the GitHub Release, and the build job attaches the
 # Windows and macOS installers to it.
 #
-# Run the workflow by hand (Actions tab > CI and release > Run workflow) on any branch
-# to build test installers as workflow artifacts without releasing anything.
+# Pull requests also build the installers, as downloadable workflow artifacts, without
+# releasing anything. Once this file is on main, the Actions tab offers "Run workflow"
+# to do the same for any branch.
 
 name: CI and release
 
@@ -75,7 +76,8 @@ jobs:
     needs: [test, release]
     if: >-
       always() && needs.test.result == 'success' &&
-      (github.event_name == 'workflow_dispatch' || needs.release.outputs.released == 'true')
+      (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+       needs.release.outputs.released == 'true')
     strategy:
       fail-fast: false
       matrix:
