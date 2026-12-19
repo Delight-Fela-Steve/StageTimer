@@ -107,4 +107,4 @@ Windows:
 
 ## Branch protection
 
-The release job pushes a commit and a tag to `main` using the workflow's built-in token. If `main` is protected so that changes must come through pull requests, allow GitHub Actions to bypass that rule (or the release job fails at the push). Also check that **Settings > Actions > General > Workflow permissions** allows read and write access, or that the repository does not restrict the token below what the workflow asks for.
+The release job pushes a commit and a tag to `main` using the workflow's built-in token. The workflow file grants that token `contents: write` itself, so the repository's default **Workflow permissions** setting can stay at read-only. Branch protection is separate: if `main` is protected so that changes must come through pull requests, allow GitHub Actions to bypass that rule, or the release job fails at the push.
