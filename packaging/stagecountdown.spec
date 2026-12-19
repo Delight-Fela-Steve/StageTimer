@@ -8,7 +8,10 @@ import re
 import sys
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_submodules
+
 ROOT = Path(SPECPATH).resolve().parent
+sys.path.insert(0, str(ROOT))  # lets collect_submodules import stagetimer from any working folder
 BUILD = Path(SPECPATH).resolve() / "build"
 APP_NAME = "Stage Countdown"
 BUNDLE_ID = "io.github.delight-fela-steve.stagecountdown"
@@ -59,10 +62,46 @@ a = Analysis(
     [str(ROOT / "main.py")],
     pathex=[str(ROOT)],
     datas=datas,
-    hiddenimports=["PySide6.QtMultimedia"],
-    excludes=["tkinter"],
+    # Control sections are found by scanning their package at runtime, so PyInstaller
+    # cannot see those imports: collect every stagetimer module explicitly.
+    hiddenimports=collect_submodules("stagetimer") + ["PySide6.QtMultimedia"],
+    excludes=[
+        "tkinter",
+        "PySide6.QtMultimediaWidgets",
+        "PySide6.QtQml",
+        "PySide6.QtQuick",
+        "PySide6.QtPdf",
+        "PySide6.QtOpenGL",
+    ],
     noarchive=False,
 )
+
+
+def _unused(dest: str) -> bool:
+    """Qt files the app never loads. Dropping them saves about 60 MB."""
+    p = dest.replace("\\", "/").lower()
+    name = p.rsplit("/", 1)[-1]
+    if "/plugins/" in p:
+        folder = p.split("/plugins/", 1)[1].split("/", 1)[0]
+        if folder == "imageformats":
+            return "svg" not in name  # only SVG is needed; PNG support is built in
+        if folder == "platforms":
+            return not any(k in name for k in ("qwindows", "qcocoa", "qxcb", "qwayland", "qoffscreen"))
+        if folder == "multimedia":
+            return "ffmpeg" in name  # the native Windows / macOS backend plays the WAV alerts
+        if folder in ("tls", "networkinformation", "generic", "platforminputcontexts", "qmltooling"):
+            return True
+    return (
+        "/translations/" in p
+        or "opengl32sw" in name
+        or any(k in name for k in ("avcodec", "avformat", "avutil", "swresample", "swscale"))
+        or any(k in p for k in ("qt6quick", "qtquick", "qt6qml", "qtqml", "virtualkeyboard", "qt6pdf", "qtpdf"))
+    )
+
+
+a.binaries = [entry for entry in a.binaries if not _unused(entry[0])]
+a.datas = [entry for entry in a.datas if not _unused(entry[0])]
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

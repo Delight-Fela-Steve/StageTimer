@@ -136,6 +136,25 @@ jobs:
       - name: Build app with PyInstaller
         run: pyinstaller --noconfirm --clean packaging/stagecountdown.spec
 
+      # Starts the built app headless and fails if sections, fonts, sounds or the web
+      # view did not make it into the bundle (see stagetimer/self_test.py).
+      - name: Self-test the built app
+        shell: bash
+        timeout-minutes: 3
+        env:
+          QT_QPA_PLATFORM: offscreen
+          STAGETIMER_SELF_TEST: ${{ runner.temp }}/self-test.json
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            exe="dist/Stage Countdown/Stage Countdown.exe"
+          else
+            exe="dist/Stage Countdown.app/Contents/MacOS/Stage Countdown"
+          fi
+          status=0
+          "$exe" || status=$?
+          cat "$STAGETIMER_SELF_TEST" || echo "No report was written"
+          exit $status
+
       # ---------------- Windows ----------------
 
       - name: Prepare Windows signing
@@ -238,10 +257,27 @@ jobs:
         shell: bash
         run: gh release upload "$TAG" dist/StageCountdown-* --clobber
 
-      - name: Upload test installers
-        if: env.TAG == ''
+      # One artifact per file, so each test download holds a single installer.
+      - name: Upload test installer (Windows setup)
+        if: env.TAG == '' && runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-setup
+          path: dist/StageCountdown-*-setup.exe
+          if-no-files-found: error
+
+      - name: Upload test installer (Windows portable)
+        if: env.TAG == '' && runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-portable
+          path: dist/StageCountdown-*-portable.zip
+          if-no-files-found: error
+
+      - name: Upload test installer (macOS)
+        if: env.TAG == '' && runner.os == 'macOS'
         uses: actions/upload-artifact@v7
         with:
           name: StageCountdown-${{ steps.ver.outputs.label }}-${{ matrix.platform }}
-          path: dist/StageCountdown-*
+          path: dist/StageCountdown-*.dmg
           if-no-files-found: error

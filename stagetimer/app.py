@@ -14,7 +14,7 @@ import sys
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from . import APP_NAME, __version__
+from . import APP_NAME, __version__, self_test
 from .engine import Presets, Schedule, Timer, TimerConfig
 from .services.settings import Settings
 from .services.sounds import SoundPlayer
@@ -39,6 +39,9 @@ def save_engine_changes(settings, timer, presets, schedule):
 
 
 def run():
+    report_path = self_test.requested()
+    if report_path:
+        self_test.capture_qt_warnings()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
@@ -75,6 +78,8 @@ def run():
     control.raise_()
     control.activateWindow()
 
+    if report_path:
+        self_test.schedule(app, report_path, control, sounds, web)
     code = app.exec()
     web.stop()
     settings.save()

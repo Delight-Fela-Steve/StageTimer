@@ -21,6 +21,14 @@ The workflow in `.github/workflows/release.yml` runs on every push and pull requ
    | `StageCountdown-<version>-macos-arm64.dmg` | Apple Silicon Macs |
    | `StageCountdown-<version>-macos-x86_64.dmg` | Intel Macs |
 
+Before packaging, each build job starts the built app headless with `STAGETIMER_SELF_TEST` set (see `stagetimer/self_test.py`). The app checks that its control sections, font, alert sounds and web view all loaded, writes a JSON report and exits. If anything is missing, the job fails and nothing is uploaded. Run the same check on a local build:
+
+```
+STAGETIMER_SELF_TEST=self-test.json QT_QPA_PLATFORM=offscreen "dist/Stage Countdown/Stage Countdown.exe"
+```
+
+The build leaves out parts of Qt the app never uses (Qt Quick, PDF, the FFmpeg codecs, translations, extra image and platform plugins); the list is in `_unused()` in `packaging/stagecountdown.spec`. If a new feature needs one of them, take it off that list and the self-test will confirm the build still works.
+
 Configuration lives in `pyproject.toml` under `[tool.semantic_release]`.
 
 ## Commit messages
