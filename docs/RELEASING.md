@@ -20,6 +20,8 @@ The workflow in `.github/workflows/release.yml` runs on every push and pull requ
    | `StageCountdown-<version>-macos-arm64.dmg` | Apple Silicon Macs |
    | `StageCountdown-<version>-macos-x86_64.dmg` | Intel Macs |
 
+   Each file is also attached without the version in its name (`StageCountdown-windows-x64-setup.exe`, `StageCountdown-macos-arm64.dmg`, `StageCountdown-macos-x86_64.dmg`). The download buttons at the top of the README link to `releases/latest/download/<those names>`, so don't rename them without updating the README.
+
 Before packaging, each build job starts the built app headless with `STAGETIMER_SELF_TEST` set (see `stagetimer/self_test.py`). The app checks that its control sections, font, alert sounds and web view all loaded, writes a JSON report and exits. If anything is missing, the job fails and nothing is uploaded. Run the same check on a local build:
 
 ```
