@@ -1,0 +1,262 @@
+# Tests every push and pull request. On pushes to main, python-semantic-release decides
+# whether the new commits need a release (feat: -> minor, fix:/perf: -> patch,
+# BREAKING CHANGE -> major). If so it tags the version, updates CHANGELOG.md and
+# stagetimer/__init__.py, creates the GitHub Release, and the build job attaches the
+# Windows and macOS installers to it.
+#
+# Pull requests also build the installers, as downloadable workflow artifacts, without
+# releasing anything. Once this file is on main, the Actions tab offers "Run workflow"
+# to do the same for any branch.
+
+name: CI and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    outputs:
+      released: ${{ steps.semrel.outputs.released }}
+      version: ${{ steps.semrel.outputs.version }}
+      tag: ${{ steps.semrel.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+
+      # Release exactly the commit that was tested, even if main moved on since.
+      - name: Pin to the tested commit
+        run: git reset --hard ${{ github.sha }}
+
+      - name: Semantic release
+        id: semrel
+        uses: python-semantic-release/python-semantic-release@v10
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    needs: [test, release]
+    if: >-
+      always() && needs.test.result == 'success' &&
+      (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+       needs.release.outputs.released == 'true')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+          - os: macos-latest
+            platform: macos-arm64
+          - os: macos-15-intel
+            platform: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.release.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      # Optional signing. Each step below runs only when its secrets are set.
+      MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+      WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The release tag holds the version bump; manual runs build the chosen branch.
+          ref: ${{ needs.release.outputs.tag || github.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Work out version and file names
+        id: ver
+        shell: bash
+        run: |
+          version=$(python -c "from stagetimer import __version__; print(__version__)")
+          label="$version"
+          if [ -z "$TAG" ]; then
+            label="$version-dev.${GITHUB_SHA::7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "Building $label for ${{ matrix.platform }}"
+
+      - name: Generate icons
+        run: python packaging/make_icons.py
+
+      - name: Build app with PyInstaller
+        run: pyinstaller --noconfirm --clean packaging/stagecountdown.spec
+
+      # Starts the built app headless and fails if sections, fonts, sounds or the web
+      # view did not make it into the bundle (see stagetimer/self_test.py).
+      - name: Self-test the built app
+        shell: bash
+        timeout-minutes: 3
+        env:
+          QT_QPA_PLATFORM: offscreen
+          STAGETIMER_SELF_TEST: ${{ runner.temp }}/self-test.json
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            exe="dist/Stage Countdown/Stage Countdown.exe"
+          else
+            exe="dist/Stage Countdown.app/Contents/MacOS/Stage Countdown"
+          fi
+          status=0
+          "$exe" || status=$?
+          cat "$STAGETIMER_SELF_TEST" || echo "No report was written"
+          exit $status
+
+      # ---------------- Windows ----------------
+
+      - name: Prepare Windows signing
+        if: runner.os == 'Windows' && env.WINDOWS_CERT_PFX != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX))
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          "SIGNTOOL=$($signtool.FullName)" >> $env:GITHUB_ENV
+          "PFX_PATH=$pfx" >> $env:GITHUB_ENV
+
+      - name: Sign Windows executable
+        if: runner.os == 'Windows' && env.WINDOWS_CERT_PFX != ''
+        shell: pwsh
+        run: |
+          & $env:SIGNTOOL sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 `
+            /f $env:PFX_PATH /p $env:WINDOWS_CERT_PASSWORD "dist\Stage Countdown\Stage Countdown.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $isccArgs = @(
+            "/DAppVersion=${{ steps.ver.outputs.label }}",
+            "/DFileVersion=${{ steps.ver.outputs.version }}"
+          )
+          $icon = Join-Path $PWD "packaging\build\icon.ico"
+          if (Test-Path $icon) { $isccArgs += "/DAppIcon=$icon" }
+          & $iscc @isccArgs packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Sign Windows installer
+        if: runner.os == 'Windows' && env.WINDOWS_CERT_PFX != ''
+        shell: pwsh
+        run: |
+          & $env:SIGNTOOL sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 `
+            /f $env:PFX_PATH /p $env:WINDOWS_CERT_PASSWORD "dist\StageCountdown-${{ steps.ver.outputs.label }}-windows-x64-setup.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # ---------------- macOS ----------------
+
+      - name: Sign macOS app (Developer ID)
+        if: runner.os == 'macOS' && env.MACOS_CERT_P12 != ''
+        run: |
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          kc_pass="$(uuidgen)"
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$kc_pass" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$kc_pass" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -P "$MACOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$kc_pass" "$keychain"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | grep "Developer ID Application" | head -1 | awk -F'"' '{print $2}')
+          echo "MACOS_IDENTITY=$identity" >> "$GITHUB_ENV"
+          codesign --force --deep --options runtime --timestamp \
+            --entitlements packaging/macos/entitlements.plist \
+            -s "$identity" "dist/Stage Countdown.app"
+          codesign --verify --deep --strict "dist/Stage Countdown.app"
+
+      - name: Sign macOS app (ad-hoc)
+        if: runner.os == 'macOS' && env.MACOS_CERT_P12 == ''
+        run: |
+          codesign --force --deep -s - "dist/Stage Countdown.app"
+          codesign --verify --deep --strict "dist/Stage Countdown.app"
+
+      - name: Build DMG
+        if: runner.os == 'macOS'
+        run: |
+          dmg="dist/StageCountdown-${{ steps.ver.outputs.label }}-${{ matrix.platform }}.dmg"
+          bash packaging/macos/make_dmg.sh "dist/Stage Countdown.app" "$dmg"
+          echo "DMG=$dmg" >> "$GITHUB_ENV"
+
+      - name: Sign and notarize DMG
+        if: runner.os == 'macOS' && env.MACOS_CERT_P12 != '' && env.APPLE_ID != ''
+        run: |
+          codesign --force --timestamp -s "$MACOS_IDENTITY" "$DMG"
+          xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple "$DMG"
+
+      # ---------------- Publish ----------------
+
+      - name: Attach installers to the release
+        if: env.TAG != ''
+        shell: bash
+        run: gh release upload "$TAG" dist/StageCountdown-* --clobber
+
+      # Each build makes one installer: the Windows setup or a macOS DMG.
+      - name: Upload test installer
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: StageCountdown-${{ steps.ver.outputs.label }}-${{ matrix.platform }}
+          path: |
+            dist/StageCountdown-*-setup.exe
+            dist/StageCountdown-*.dmg
+          if-no-files-found: error

@@ -11,9 +11,10 @@ bottom to see how the app fits together:
 
 import sys
 
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from . import APP_NAME
+from . import APP_NAME, __version__, self_test
 from .engine import Presets, Schedule, Timer, TimerConfig
 from .services.settings import Settings
 from .services.sounds import SoundPlayer
@@ -22,6 +23,7 @@ from .views.bridge import EngineBridge
 from .views.control.window import ControlWindow
 from .views.output.window import OutputWindow
 from .views.theme import apply_theme
+from .views.theme.theme import ASSETS_DIR
 
 
 def save_engine_changes(settings, timer, presets, schedule):
@@ -37,8 +39,15 @@ def save_engine_changes(settings, timer, presets, schedule):
 
 
 def run():
+    report_path = self_test.requested()
+    if report_path:
+        self_test.capture_qt_warnings()
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    app.setApplicationVersion(__version__)
+    icon_path = ASSETS_DIR / "app-icon.png"
+    if icon_path.exists():
+        app.setWindowIcon(QIcon(str(icon_path)))
     apply_theme(app)
 
     # 1. Services
@@ -69,6 +78,8 @@ def run():
     control.raise_()
     control.activateWindow()
 
+    if report_path:
+        self_test.schedule(app, report_path, control, sounds, web)
     code = app.exec()
     web.stop()
     settings.save()

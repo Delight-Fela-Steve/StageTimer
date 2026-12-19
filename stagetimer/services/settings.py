@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 
 from ..engine.presets import COUNT as PRESET_COUNT, DEFAULT_PRESETS
@@ -30,9 +31,19 @@ DEFAULTS = {
 }
 
 def settings_dir() -> Path:
-    """Folder for the settings file and generated sounds (created if missing)."""
-    base = os.environ.get("APPDATA") or str(Path.home())
-    path = Path(base) / "CountdownTimer"
+    """Folder for the settings file and generated sounds (created if missing).
+
+    Windows: %APPDATA%\\CountdownTimer. macOS: ~/Library/Application Support/CountdownTimer.
+    Other systems: $XDG_CONFIG_HOME/CountdownTimer (default ~/.config/CountdownTimer).
+    """
+    home = Path.home()
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or home)
+    elif sys.platform == "darwin":
+        base = home / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    path = base / "CountdownTimer"
     path.mkdir(parents=True, exist_ok=True)
     return path
 

@@ -1,0 +1,21 @@
+# Release configuration. The app itself is not installed as a package: it ships as
+# PyInstaller builds (see packaging/ and docs/RELEASING.md).
+
+[tool.semantic_release]
+version_variables = ["stagetimer/__init__.py:__version__"]
+tag_format = "v{version}"
+commit_parser = "conventional"
+allow_zero_version = false
+major_on_zero = false
+build_command = ""
+commit_message = "chore(release): {version}"
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
+
+[tool.semantic_release.remote]
+type = "github"
