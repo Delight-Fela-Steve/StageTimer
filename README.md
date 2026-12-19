@@ -4,11 +4,15 @@ A local countdown timer for events. An operator window runs on your main screen,
 
 [![Latest release](https://img.shields.io/github/v/release/Delight-Fela-Steve/StageTimer?label=latest&sort=semver)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest)
 
-**Download the latest version:**
+### Download the latest version
 
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20%2864--bit%29-0078D6?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-windows-x64-setup.exe)
-[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-arm64.dmg)
-[![macOS Intel](https://img.shields.io/badge/macOS-Intel-555555?style=for-the-badge)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-x86_64.dmg)
+Pick the installer for your computer. The download starts right away.
+
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%2010%20%2F%2011%20%2864--bit%29-0078D6?style=for-the-badge&labelColor=2EA44F&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyIDN2MTIiLz48cGF0aCBkPSJNNiAxMGw2IDYgNi02Ii8%2BPHBhdGggZD0iTTQgMjBoMTYiLz48L3N2Zz4%3D)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-windows-x64-setup.exe)
+
+[![Download for macOS (Apple Silicon)](https://img.shields.io/badge/Download-macOS%20%E2%80%A2%20Apple%20Silicon%20%28M1%20and%20newer%29-3D444D?style=for-the-badge&labelColor=2EA44F&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyIDN2MTIiLz48cGF0aCBkPSJNNiAxMGw2IDYgNi02Ii8%2BPHBhdGggZD0iTTQgMjBoMTYiLz48L3N2Zz4%3D)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-arm64.dmg)
+
+[![Download for macOS (Intel)](https://img.shields.io/badge/Download-macOS%20%E2%80%A2%20Intel-6E7681?style=for-the-badge&labelColor=2EA44F&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyIDN2MTIiLz48cGF0aCBkPSJNNiAxMGw2IDYgNi02Ii8%2BPHBhdGggZD0iTTQgMjBoMTYiLz48L3N2Zz4%3D)](https://github.com/Delight-Fela-Steve/StageTimer/releases/latest/download/StageCountdown-macos-x86_64.dmg)
 
 Looking for an older version? Every release and its installers are on the [releases page](https://github.com/Delight-Fela-Steve/StageTimer/releases). See [Download and install](#download-and-install) for first-launch steps (Windows SmartScreen, macOS security prompt).
 
